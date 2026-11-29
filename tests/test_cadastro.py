@@ -32,17 +32,36 @@ def test_buscar_por_nome():
     assert encontrada.getEmail() == "ana@example.com"
 
 
+def test_buscar_pessoa_inexistente():
+    """Verifica o retorno ao buscar uma pessoa nao cadastrada."""
+    cadastro = CadastroPessoas()
+    assert cadastro.buscarPorNome("Inexistente") is None
+
+
 def test_alterar_pessoa():
-    """Altera os dados de uma pessoa cadastrada."""
+    """Verifica a atualizacao dos dados de uma pessoa."""
     cadastro = CadastroPessoas()
     cadastro.cadastrar("Ana", 20, "ana@example.com")
 
-    alterada = cadastro.alterar("Ana", "Ana Silva", 21, "ana.silva@example.com")
+    alterada = cadastro.alterar("Ana", "Maria", 25, "maria@example.com")
 
     assert alterada is not None
-    assert alterada.getNome() == "Ana Silva"
-    assert alterada.getIdade() == 21
-    assert cadastro.buscarPorNome("Ana Silva") is not None
+    assert alterada.getNome() == "Maria"
+    assert alterada.getIdade() == 25
+    assert alterada.getEmail() == "maria@example.com"
+    assert cadastro.buscarPorNome("Ana") is None
+    assert cadastro.buscarPorNome("Maria") is alterada
+    assert len(cadastro.listar()) == 1
+
+
+def test_alterar_pessoa_inexistente():
+    """Verifica o retorno ao alterar uma pessoa inexistente."""
+    cadastro = CadastroPessoas()
+
+    resultado = cadastro.alterar("Ana", "Maria", 25, "maria@example.com")
+
+    assert resultado is None
+    assert len(cadastro.listar()) == 0
 
 
 @pytest.mark.skipif(not os.getenv("DB_PASSWORD"), reason="DB_PASSWORD nao definida")
